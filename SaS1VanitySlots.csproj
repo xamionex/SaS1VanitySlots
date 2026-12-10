@@ -5,7 +5,7 @@
         <AssemblyName>amione.SaS1VanitySlots</AssemblyName>
         <Product>SaS1VanitySlots</Product>
         <ProductDescription>Gameplay and quality of life tweaks for Salt and Sanctuary</ProductDescription>
-        <Version>1.1.1</Version>
+        <Version>1.1.2</Version>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>latest</LangVersion>
         <RestoreAdditionalProjectSources>
