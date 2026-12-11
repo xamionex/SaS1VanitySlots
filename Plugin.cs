@@ -11,6 +11,7 @@ namespace SaS1VanitySlots
 {
     [BepInPlugin(PluginInfo.PluginGuid, PluginInfo.PluginName, PluginInfo.PluginVersion)]
     [BepInDependency("amione.SaS1ModOptions", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("LeonUzumakiX.SaSTogether", BepInDependency.DependencyFlags.SoftDependency)]
     public class SaS1VanitySlots : BasePlugin
     {
         internal static SaS1VanitySlots Instance;
@@ -45,6 +46,14 @@ namespace SaS1VanitySlots
 
         public override void Load()
         {
+            // SaSTogether provides its own appearance editor.
+            // This mod stays out of the way when SaSTogether is installed.
+            if (Type.GetType("SaSTogether.SaSTogetherPlugin, LeonUzumakiX.SaSTogether") != null)
+            {
+                Log.LogInfo("SaSTogether is installed and provides its own appearance editor; SaS1VanitySlots is disabled.");
+                return;
+            }
+
             Instance = this;
 
             Enabled = Config.Bind("General", "Enabled", true,

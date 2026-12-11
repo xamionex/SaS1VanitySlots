@@ -17,6 +17,9 @@ This mod is part of the Salt and Sacrifice mod port for Salt and Sanctuary. It r
 - Backspace or X resets a slot to Default. Cancel goes back. The naked keybind toggles naked.
 - Wrap Up, Wrap Down and Menu Scale control the menu.
 
+SaSTogether includes its own appearance editor. When SaSTogether is installed, SaS1VanitySlots
+disables itself so only one appearance editor is active.
+
 Settings are in Mod Options under the Vanity Slots tab, or in the BepInEx config file.
 
 ## Storage
