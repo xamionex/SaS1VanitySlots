@@ -8,6 +8,7 @@ namespace SaS1VanitySlots
     internal sealed class VanityPlayer
     {
         private const string GlobalSuffix = "_global";
+        private const string NakedSuffix = ".naked";
 
         private readonly int _playerId;
         private readonly ConfigEntry<string>[] _entries = new ConfigEntry<string>[4];
@@ -87,6 +88,9 @@ namespace SaS1VanitySlots
             EnsureParsed(slot);
             string key = KeyFor(saveIdx, useGlobal);
 
+            if (value != VanitySlots.NakedValue)
+                _maps[slot].Remove(key + NakedSuffix);
+
             if (value == VanitySlots.NoneValue && (!keepExplicitNone || key == GlobalKey))
                 _maps[slot].Remove(key);
             else
@@ -102,11 +106,25 @@ namespace SaS1VanitySlots
 
         internal void ToggleNaked(int slot, int saveIdx, bool useGlobal)
         {
-            int current = GetValue(slot, saveIdx, useGlobal);
+            int current = GetValue(slot, saveIdx, useGlobal, out bool fromGlobal);
+            string key = KeyFor(saveIdx, useGlobal);
+            string restoreKey = (fromGlobal ? GlobalKey : key) + NakedSuffix;
+
             if (current == VanitySlots.NakedValue)
-                SetValue(slot, saveIdx, useGlobal, VanitySlots.NoneValue, true);
-            else
-                SetValue(slot, saveIdx, useGlobal, VanitySlots.NakedValue, true);
+            {
+                int restore = _maps[slot].TryGetValue(restoreKey, out int stored)
+                    ? stored
+                    : VanitySlots.NoneValue;
+
+                _maps[slot].Remove(restoreKey);
+                SetValue(slot, saveIdx, useGlobal, restore, true);
+                return;
+            }
+
+            if (current >= 0)
+                _maps[slot][key + NakedSuffix] = current;
+
+            SetValue(slot, saveIdx, useGlobal, VanitySlots.NakedValue, true);
         }
 
         private string GlobalKey => "p" + _playerId + ":" + GlobalSuffix;

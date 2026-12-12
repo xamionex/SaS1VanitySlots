@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Runtime.CompilerServices;
+using System.Timers;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.NET.Common;
@@ -17,11 +19,15 @@ namespace SaS1VanitySlots
         internal static SaS1VanitySlots Instance;
 
         internal static ConfigEntry<bool> Enabled;
+        internal static ConfigEntry<bool> ShowAllItems;
         internal static ConfigEntry<bool> WrapDown;
         internal static ConfigEntry<bool> WrapUp;
         internal static ConfigEntry<float> MenuScale;
         internal static ConfigEntry<string> NakedToggleKeybindEntry;
         internal static Keybind NakedKeybind;
+
+        private FileSystemWatcher _configWatcher;
+        private Timer _debounceTimer;
 
         internal VanityPlayer Player1 { get; private set; }
         internal VanityPlayer Player2 { get; private set; }
@@ -59,6 +65,9 @@ namespace SaS1VanitySlots
             Enabled = Config.Bind("General", "Enabled", true,
                 "Enable vanity armor appearances.");
 
+            ShowAllItems = Config.Bind("Vanity - General", "ShowAllItems", false,
+                "Show all armor in the vanity picker. When off, only armor the player owns or has equipped is listed. Falls back to all armor when no character inventory is loaded, such as the main menu.");
+
             NakedToggleKeybindEntry = Config.Bind("Vanity - Keybinds", "NakedToggleKeybind",
                 "None|N|0|-17|1",
                 new ConfigDescription(
@@ -81,6 +90,8 @@ namespace SaS1VanitySlots
             Player1 = new VanityPlayer(Config, 0, "Player 1");
             Player2 = new VanityPlayer(Config, 1, "Player 2");
 
+            StartConfigWatcher();
+
             var modOptionsType = Type.GetType("SaS1ModOptions.SaS1ModOptions, amione.SaS1ModOptions");
             if (modOptionsType != null)
             {
@@ -96,8 +107,60 @@ namespace SaS1VanitySlots
             Log.LogInfo(PluginInfo.PluginName + " v" + PluginInfo.PluginVersion + " loaded.");
         }
 
+        private void StartConfigWatcher()
+        {
+            var configDirectory = Path.GetDirectoryName(Config.ConfigFilePath);
+            var configFileName = Path.GetFileName(Config.ConfigFilePath);
+            if (string.IsNullOrEmpty(configDirectory) || string.IsNullOrEmpty(configFileName))
+                return;
+
+            _configWatcher = new FileSystemWatcher(configDirectory, configFileName)
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
+                EnableRaisingEvents = true
+            };
+            _configWatcher.Changed += OnConfigFileChanged;
+
+            _debounceTimer = new Timer(1000.0) { AutoReset = false };
+            _debounceTimer.Elapsed += OnConfigReload;
+        }
+
+        private void OnConfigFileChanged(object sender, FileSystemEventArgs e)
+        {
+            if (_debounceTimer == null)
+                return;
+
+            _debounceTimer.Stop();
+            _debounceTimer.Start();
+        }
+
+        private void OnConfigReload(object sender, ElapsedEventArgs e)
+        {
+            try
+            {
+                Config.Reload();
+                Log.LogInfo("Configuration reloaded.");
+            }
+            catch (Exception ex)
+            {
+                Log.LogError("Configuration reload failed: " + ex);
+            }
+        }
+
         public override bool Unload()
         {
+            if (_configWatcher != null)
+            {
+                _configWatcher.Dispose();
+                _configWatcher = null;
+            }
+
+            if (_debounceTimer != null)
+            {
+                _debounceTimer.Dispose();
+                _debounceTimer = null;
+            }
+
             HarmonyInstance.UnpatchSelf();
             return true;
         }
@@ -114,6 +177,8 @@ namespace SaS1VanitySlots
                 "Wrap Around When Going Up", 4);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(MenuScale, "Vanity Slots", "General",
                 "Menu Scale", 5);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(ShowAllItems, "Vanity Slots", "General",
+                "Show All Items", 6);
         }
     }
 

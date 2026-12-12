@@ -187,9 +187,7 @@ namespace SaS1VanitySlots
 
             if (SaS1VanitySlots.NakedKeybind != null)
             {
-                KeyboardState keyboard = p.ID == GameStateManager.mainPlayerIdx
-                    ? GlobalInputMgr.ks
-                    : default;
+                KeyboardState keyboard = GlobalInputMgr.ks;
                 bool held = SaS1VanitySlots.NakedKeybind.Held(keyboard, GetPlayerGamePad(p));
                 if (held)
                 {
@@ -225,17 +223,15 @@ namespace SaS1VanitySlots
 
         private void OpenPicker()
         {
-            _candidates = VanityCatalog.BuildCandidates(CurrentSlot);
+            int current = GetValue(CurrentSlot, out _);
+            bool showAll = SaS1VanitySlots.ShowAllItems == null || SaS1VanitySlots.ShowAllItems.Value;
+            _candidates = VanityCatalog.BuildCandidates(CurrentSlot, _player, current, showAll);
             _selectedItem = 0;
-            if (_candidates.Count > 0)
+            if (_candidates.Count > 0 && current >= 0)
             {
-                int current = GetValue(CurrentSlot, out _);
-                if (current >= 0)
-                {
-                    int index = _candidates.IndexOf(current);
-                    if (index >= 0)
-                        _selectedItem = index;
-                }
+                int index = _candidates.IndexOf(current);
+                if (index >= 0)
+                    _selectedItem = index;
             }
 
             _mode = Mode.ItemPicker;

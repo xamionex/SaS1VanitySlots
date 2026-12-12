@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using LootEdit;
 using LootEdit.loot;
 using ProjectTower;
+using ProjectTower.character;
+using ProjectTower.player;
 
 namespace SaS1VanitySlots
 {
@@ -77,6 +79,35 @@ namespace SaS1VanitySlots
 
         internal static List<int> BuildCandidates(int slot)
         {
+            return BuildCandidates(slot, null, VanitySlots.NoneValue, true);
+        }
+
+        internal static List<int> BuildCandidates(int slot, Player player, int currentValue, bool showAll)
+        {
+            List<int> all = BuildAllCandidates(slot);
+            if (all.Count == 0 || showAll || player == null)
+                return all;
+
+            HashSet<int> owned = BuildOwnedArmor(player);
+            if (currentValue >= 0)
+                owned.Add(currentValue);
+
+            // No loaded character or no known armor yet: keep the full list usable.
+            if (owned.Count == 0)
+                return all;
+
+            var filtered = new List<int>();
+            foreach (int idx in all)
+            {
+                if (owned.Contains(idx))
+                    filtered.Add(idx);
+            }
+
+            return filtered.Count > 0 ? filtered : all;
+        }
+
+        private static List<int> BuildAllCandidates(int slot)
+        {
             if (slot < 0 || slot > 3)
                 return new List<int>();
 
@@ -99,6 +130,48 @@ namespace SaS1VanitySlots
             list.Sort((a, b) => string.Compare(DisplayName(a), DisplayName(b), StringComparison.OrdinalIgnoreCase));
             Candidates[slot] = list;
             return list;
+        }
+
+        private static HashSet<int> BuildOwnedArmor(Player player)
+        {
+            var owned = new HashSet<int>();
+            if (player == null)
+                return owned;
+
+            if (player.playerInv?.inventory != null)
+            {
+                foreach (InvLoot item in player.playerInv.inventory)
+                {
+                    if (item != null && item.category == ArmorCategory && item.catalogIdx >= 0)
+                        owned.Add(item.catalogIdx);
+                }
+            }
+
+            Character c = GetCharacter(player);
+            if (c?.equipment != null)
+            {
+                AddEquipped(owned, c.equipment.helm);
+                AddEquipped(owned, c.equipment.armor);
+                AddEquipped(owned, c.equipment.gloves);
+                AddEquipped(owned, c.equipment.boots);
+            }
+
+            return owned;
+        }
+
+        private static Character GetCharacter(Player player)
+        {
+            if (player == null || CharMgr.character == null ||
+                player.charIdx < 0 || player.charIdx >= CharMgr.character.Length)
+                return null;
+
+            return CharMgr.character[player.charIdx];
+        }
+
+        private static void AddEquipped(HashSet<int> owned, CharEquipment.EquippedLoot equipped)
+        {
+            if (equipped.category == ArmorCategory && equipped.catalogIdx >= 0)
+                owned.Add(equipped.catalogIdx);
         }
 
         internal static string DisplayName(int catalogIdx)
