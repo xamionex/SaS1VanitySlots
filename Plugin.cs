@@ -22,7 +22,8 @@ namespace SaS1VanitySlots
         internal static ConfigEntry<bool> ShowAllItems;
         internal static ConfigEntry<bool> WrapDown;
         internal static ConfigEntry<bool> WrapUp;
-        internal static ConfigEntry<float> MenuScale;
+        internal static ConfigEntry<float> MenuWidth;
+        internal static ConfigEntry<float> MenuHeight;
         internal static ConfigEntry<string> NakedToggleKeybindEntry;
         internal static Keybind NakedKeybind;
 
@@ -82,10 +83,12 @@ namespace SaS1VanitySlots
                 new ConfigDescription(
                     "When on, pressing up on the first row wraps around to the bottom of the slot list and the item picker."));
 
-            MenuScale = Config.Bind("Vanity - General", "MenuScale", 1.0f,
-                new ConfigDescription(
-                    "Scales the in-game Vanity menu. 1.0 is the default size, usable range 0.5 to 2.0.",
-                    new AcceptableValueRange<float>(0.5f, 2.0f)));
+            MenuWidth = Config.Bind("Vanity - General", "MenuWidth", 1.0f,
+                new ConfigDescription("Width of the full screen Vanity menu. The in game menu uses the pause panel size.",
+                    new AcceptableValueRange<float>(0.5f, 2f)));
+            MenuHeight = Config.Bind("Vanity - General", "MenuHeight", 1.0f,
+                new ConfigDescription("Height of the full screen Vanity menu. The in game menu uses the pause panel size.",
+                    new AcceptableValueRange<float>(0.5f, 1.6f)));
 
             Player1 = new VanityPlayer(Config, 0, "Player 1");
             Player2 = new VanityPlayer(Config, 1, "Player 2");
@@ -175,10 +178,12 @@ namespace SaS1VanitySlots
                 "Wrap Around When Going Down", 3);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(WrapUp, "Vanity Slots", "General",
                 "Wrap Around When Going Up", 4);
-            SaS1ModOptions.SaS1ModOptions.RegisterConfig(MenuScale, "Vanity Slots", "General",
-                "Menu Scale", 5);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(MenuWidth, "Vanity Slots", "General",
+                "Menu Width", 5);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(MenuHeight, "Vanity Slots", "General",
+                "Menu Height", 6);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(ShowAllItems, "Vanity Slots", "General",
-                "Show All Items", 6);
+                "Show All Items", 7);
         }
     }
 

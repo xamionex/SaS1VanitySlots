@@ -27,6 +27,9 @@ namespace SaS1VanitySlots
         private const float BaseTop = 72f;
         private const float BaseBottom = 70f;
 
+        // Small menu heights are raised until this many rows fit.
+        private const int MinVisibleRows = 3;
+
         private Mode _mode = Mode.SlotList;
         private Player _player;
         private bool _useGlobal;
@@ -482,11 +485,10 @@ namespace SaS1VanitySlots
             if (alpha <= 0f)
                 return;
 
-            Rectangle panel = GetPanelRect(dRect);
+            Rectangle panel = GetPanelRect(dRect, out float s);
             if (panel.Width < 200 || panel.Height < 150)
                 return;
 
-            float s = Math.Max(0.5f, panel.Height / BasePanelHeight);
             SpriteTools.sprite.Draw(Game1.nullTex, panel, new Color(0.02f, 0.02f, 0.03f, 0.94f * alpha));
             InterfaceRender.DrawRect(panel, alpha, 1);
 
@@ -581,26 +583,28 @@ namespace SaS1VanitySlots
             return VanityCatalog.FormatValue(slot, value, showInherited && fromGlobal);
         }
 
-        private static Rectangle GetPanelRect(Rectangle dRect)
+        /// <summary>
+        ///     The panel and the scale of its text and spacing.
+        ///     The width and height options only change the panel.
+        /// </summary>
+        private static Rectangle GetPanelRect(Rectangle dRect, out float s)
         {
             if (dRect.Width > 0 && dRect.Height > 0)
+            {
+                s = Math.Max(0.5f, dRect.Height / BasePanelHeight);
                 return dRect;
+            }
 
             float hd = ScrollManager.GetHdFactor();
-            float userScale = SaS1VanitySlots.MenuScale != null ? SaS1VanitySlots.MenuScale.Value : 1f;
-            if (userScale < 0.5f)
-                userScale = 0.5f;
-            if (userScale > 2f)
-                userScale = 2f;
-
-            float width = BasePanelWidth * hd * userScale;
-            float height = BasePanelHeight * hd * userScale;
             float maxWidth = ScrollManager.screenSize.X - 40f;
             float maxHeight = ScrollManager.screenSize.Y - 40f;
-            if (width > maxWidth)
-                width = maxWidth;
-            if (height > maxHeight)
-                height = maxHeight;
+            float defaultHeight = BasePanelHeight * hd;
+            s = Math.Max(0.5f, Math.Min(defaultHeight, maxHeight) / BasePanelHeight);
+
+            float minHeight = (BaseTop + BaseBottom + MinVisibleRows * BaseRowHeight) * s;
+            float width = Math.Min(maxWidth, BasePanelWidth * hd * SaS1VanitySlots.MenuWidth.Value);
+            float height = Math.Min(maxHeight,
+                Math.Max(minHeight, defaultHeight * SaS1VanitySlots.MenuHeight.Value));
 
             int x = (int)((ScrollManager.screenSize.X - width) / 2f);
             int y = (int)((ScrollManager.screenSize.Y - height) / 2f);

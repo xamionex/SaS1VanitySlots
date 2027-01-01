@@ -29,7 +29,7 @@ Do not install SaS1VanitySlots as part of the active set.
 - Backspace or X resets a slot to Default. Cancel goes back. The naked keybind toggles naked.
 - Toggling Naked off restores the item that was visible before.
 - Both local players can use the keyboard bind; the gamepad bind uses each player's own pad.
-- Wrap Up, Wrap Down, Menu Scale and Show All Items control the menu.
+- Wrap Up, Wrap Down, Menu Width, Menu Height and Show All Items control the menu.
 
 Settings are in Mod Options under the Vanity Slots tab, or in the BepInEx config file.
 
