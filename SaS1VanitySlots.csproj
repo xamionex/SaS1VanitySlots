@@ -5,7 +5,7 @@
         <AssemblyName>amione.SaS1VanitySlots</AssemblyName>
         <Product>SaS1VanitySlots</Product>
         <ProductDescription>Changes the visible armor appearance without changing stats in Salt and Sanctuary</ProductDescription>
-        <Version>1.2.0</Version>
+        <Version>1.3.0</Version>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>latest</LangVersion>
         <RestoreAdditionalProjectSources>
